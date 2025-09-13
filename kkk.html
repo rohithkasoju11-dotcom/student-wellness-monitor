@@ -1,0 +1,190 @@
+<DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Wellness Monitor - Mood Check-In</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #e0f7fa;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            background: linear-gradient(to right, #ffffff, #e0f2f1);
+            padding: 25px;
+            border: 4px solid #26a69a;
+            border-radius: 15px;
+            max-width: 600px;
+            margin: auto;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        h2, h3 {
+            text-align: center;
+            color: #00695c;
+        }
+
+        label {
+            font-weight: bold;
+            font-size: 18px;
+            color: #004d40;
+            margin-top: 10px;
+        }
+
+        select,
+        textarea {
+            display: block;
+            width: 100%;
+            font-size: 18px;
+            padding: 10px;
+            border: 2px solid #009688;
+            border-radius: 8px;
+            margin-top: 8px;
+            margin-bottom: 20px;
+            background-color: #ffffff;
+        }
+
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #00796b;
+        }
+
+        button {
+            background-color: #00897b;
+            color: white;
+            padding: 12px;
+            width: 100%;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #00695c;
+        }
+
+        .entry {
+            background-color: #f1f8e9;
+            border-left: 6px solid #8bc34a;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 10px;
+            font-size: 18px;
+        }
+
+        .entry strong {
+            display: inline-block;
+            width: 90px;
+            color: #33691e;
+        }
+
+        .entry em {
+            display: block;
+            margin-top: 5px;
+            font-size: 14px;
+            color: #616161;
+        }
+
+        #clearEntries {
+            background-color: #e53935;
+            margin-top: 10px;
+        }
+
+        #clearEntries:hover {
+            background-color: #c62828;
+        }
+
+        select option {
+            font-size: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>🌈 Mood Check-In</h2>
+        <form id="moodForm">
+            <label for="mood">How do you feel today? 😄</label>
+            <select id="mood" name="mood" required>
+                <option value="" disabled selected>⬇️ Select your mood</option>
+                <option value="😀 Happy">😀 Happy</option>
+                <option value="😢 Sad">😢 Sad</option>
+                <option value="😓 Stressed">😓 Stressed</option>
+                <option value="😐 Neutral">😐 Neutral</option>
+                <option value="😡 Angry">😡 Angry</option>
+                <option value="😴 Tired">😴 Tired</option>
+                <option value="😎 Confident">😎 Confident</option>
+            </select>
+
+            <label for="comments">Additional Comments (Optional) 💬</label>
+            <textarea id="comments" name="comments" rows="4" placeholder="Write something..."></textarea>
+
+            <button type="submit">✅ Submit Check-In</button>
+        </form>
+
+        <button id="clearEntries">🗑️ Clear All Check-Ins</button>
+
+        <h3>📋 Previous Check-Ins:</h3>
+        <div id="entries"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById('moodForm');
+        const entriesDiv = document.getElementById('entries');
+        const clearBtn = document.getElementById('clearEntries');
+
+        function loadEntries() {
+            const entries = JSON.parse(localStorage.getItem('moodEntries')) || [];
+            entriesDiv.innerHTML = '';
+
+            [...entries].reverse().forEach((entry) => {
+                const entryDiv = document.createElement('div');
+                entryDiv.classList.add('entry');
+                entryDiv.innerHTML = `<strong>Mood:</strong> ${entry.mood}<br>
+                                      <strong>Comments:</strong> ${entry.comments}<br>
+                                      <em>🕒 ${entry.timestamp}</em>`;
+                entriesDiv.appendChild(entryDiv);
+            });
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const mood = document.getElementById('mood').value;
+            const comments = document.getElementById('comments').value.trim();
+
+            const entry = {
+                mood: mood,
+                comments: comments || 'No comments',
+                timestamp: new Date().toLocaleString()
+            };
+
+            const existingEntries = JSON.parse(localStorage.getItem('moodEntries')) || [];
+            existingEntries.push(entry);
+
+            localStorage.setItem('moodEntries', JSON.stringify(existingEntries));
+
+            form.reset();
+            loadEntries();
+        });
+
+        clearBtn.addEventListener('click', () => {
+            if (confirm('Are you sure you want to delete all check-ins?')) {
+                localStorage.removeItem('moodEntries');
+                loadEntries();
+            }
+        });
+
+        window.onload = loadEntries;
+    </script>
+</body>
+
+</html>
